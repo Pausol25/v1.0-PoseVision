@@ -1,0 +1,27 @@
+[project]
+name = "posevision"
+version = "0.1.0"
+description = "Base modular para un proyecto de análisis de pose y movimiento."
+requires-python = ">=3.11"
+authors = [
+    { name = "Pau Solàs" }
+]
+dependencies = [
+    "opencv-python",
+    "mediapipe",
+    "numpy",
+    "matplotlib",
+    "pandas",
+    "pytest",
+]
+
+[tool.ruff]
+line-length = 88
+target-version = "py311"
+
+[tool.black]
+line-length = 88
+target-version = ["py311"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
