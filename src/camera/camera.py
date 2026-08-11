@@ -4,7 +4,7 @@ import cv2
 class Camera:
     """Wrapper simple para capturar frames desde la webcam."""
 
-    def __init__(self, width: int = 640, height: int = 480) -> None:
+    def __init__(self, width: int = 1920, height: int = 1080) -> None:
         self.width = width
         self.height = height
         self.cap = cv2.VideoCapture(0)

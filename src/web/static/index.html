@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#08111f">
+    <title>PoseVision · Entrena con precisión</title>
+    <style>
+      :root {
+        font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        color: #f4f8ff;
+        background: #08111f;
+        font-synthesis: none;
+      }
+      * { box-sizing: border-box; }
+      body { margin: 0; min-width: 320px; background: radial-gradient(circle at 80% -10%, #193864 0, transparent 36rem), #08111f; }
+      button { font: inherit; cursor: pointer; }
+      .app { width: min(100%, 1120px); min-height: 100vh; margin: auto; padding: 24px clamp(16px, 4vw, 40px) 36px; }
+      .topbar { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 28px; }
+      .brand { display: flex; align-items: center; gap: 11px; font-weight: 800; font-size: 1.12rem; letter-spacing: -.03em; }
+      .brand-mark { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 11px; background: linear-gradient(135deg, #8b5cf6, #38bdf8); box-shadow: 0 8px 22px #7756f266; }
+      .brand-mark svg { width: 20px; height: 20px; }
+      .connection { display: flex; align-items: center; gap: 8px; color: #b7c4d9; font-size: .82rem; }
+      .dot { width: 8px; height: 8px; border-radius: 50%; background: #60708a; }
+      .connection.connected .dot { background: #55e6a5; box-shadow: 0 0 0 4px #55e6a520; }
+      .hero { max-width: 680px; margin-bottom: 26px; }
+      h1 { margin: 0 0 10px; font-size: clamp(2rem, 5vw, 3.45rem); letter-spacing: -.065em; line-height: 1.02; }
+      .hero p { margin: 0; color: #a9bad1; font-size: clamp(.95rem, 2vw, 1.06rem); line-height: 1.55; }
+      .dashboard { display: grid; grid-template-columns: minmax(0, 1.65fr) minmax(270px, .8fr); gap: 18px; }
+      .card { border: 1px solid #ffffff12; border-radius: 22px; background: linear-gradient(145deg, #12223aee, #0d192bdf); box-shadow: 0 20px 45px #00000024; }
+      .camera-card { overflow: hidden; }
+      .camera-head { display: flex; justify-content: space-between; align-items: center; gap: 14px; padding: 18px 20px 14px; }
+      .eyebrow { color: #87a0c2; font-size: .72rem; font-weight: 750; letter-spacing: .11em; text-transform: uppercase; }
+      .camera-head h2 { margin: 4px 0 0; font-size: 1.1rem; letter-spacing: -.02em; }
+      .camera-state { display: flex; align-items: center; gap: 7px; padding: 7px 10px; border-radius: 999px; color: #b7c4d9; background: #ffffff0b; font-size: .78rem; white-space: nowrap; }
+      .camera-state .dot { width: 6px; height: 6px; }
+      .viewer { position: relative; margin: 0 14px; aspect-ratio: 16 / 10; overflow: hidden; border: 1px solid #ffffff0d; border-radius: 15px; background: #050b14; }
+      video, #result { display: block; width: 100%; height: 100%; object-fit: cover; }
+      #camera { transform: scaleX(-1); }
+      #result { position: absolute; inset: 0; opacity: 0; transform: scaleX(-1); transition: opacity .18s ease; }
+      #result.visible { opacity: 1; }
+      .viewer-empty { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 10px; color: #91a5c2; text-align: center; padding: 24px; }
+      .viewer-empty svg { width: 40px; height: 40px; color: #7c8da8; }
+      .viewer-empty strong { color: #d9e5f6; font-size: .98rem; }
+      .viewer-empty span { font-size: .85rem; }
+      .viewer.active .viewer-empty { opacity: 0; pointer-events: none; }
+      .controls { display: flex; align-items: center; gap: 10px; padding: 14px; }
+      .primary { flex: 1; border: 0; min-height: 46px; border-radius: 12px; color: #08111f; font-weight: 800; background: linear-gradient(100deg, #65e6bd, #6fcaf5); box-shadow: 0 8px 18px #4ed8c52b; }
+      .primary:hover { filter: brightness(1.07); }
+      .secondary { width: 46px; height: 46px; border: 1px solid #ffffff18; border-radius: 12px; color: #d8e5f7; background: #ffffff0b; }
+      .secondary:disabled { opacity: .42; cursor: not-allowed; }
+      .secondary svg { width: 20px; height: 20px; vertical-align: middle; }
+      .side { display: grid; gap: 18px; }
+      .status-card { padding: 20px; }
+      .status-row { display: flex; align-items: center; gap: 10px; margin: 12px 0 8px; }
+      .status-icon { display: grid; place-items: center; width: 38px; height: 38px; border-radius: 12px; color: #b7c4d9; background: #ffffff0b; }
+      .status-icon svg { width: 20px; height: 20px; }
+      #status-title { font-size: 1rem; font-weight: 750; }
+      #status-copy { margin: 0; min-height: 2.6em; color: #98aac5; font-size: .85rem; line-height: 1.45; }
+      .metrics { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+      .metric { padding: 16px; }
+      .metric-wide { grid-column: span 2; }
+      .metric-label { display: block; color: #8fa3c1; font-size: .72rem; font-weight: 700; letter-spacing: .07em; text-transform: uppercase; }
+      .metric-value { display: block; margin-top: 7px; font-size: 1.5rem; font-weight: 800; letter-spacing: -.045em; }
+      .metric-value small { margin-left: 2px; color: #91a5c2; font-size: .72rem; font-weight: 650; letter-spacing: 0; }
+      .pose-badge { display: inline-flex; align-items: center; gap: 7px; margin-top: 10px; color: #9eafca; font-size: .84rem; }
+      .pose-badge .dot { width: 7px; height: 7px; }
+      .pose-badge.detected { color: #72e8bb; }.pose-badge.detected .dot { background: #55e6a5; }
+      .privacy { display: flex; align-items: flex-start; gap: 9px; margin-top: 18px; color: #7890af; font-size: .75rem; line-height: 1.45; }
+      .privacy svg { flex: 0 0 auto; width: 16px; height: 16px; margin-top: 1px; }
+      canvas { display: none; }
+      @media (max-width: 760px) { .app { padding-top: 18px; }.topbar { margin-bottom: 22px; }.dashboard { grid-template-columns: 1fr; }.side { grid-template-columns: 1fr 1fr; }.status-card { grid-column: span 2; } }
+      @media (max-width: 450px) { .connection { font-size: .72rem; }.side { grid-template-columns: 1fr; }.status-card { grid-column: auto; }.viewer { aspect-ratio: 3 / 4; }.camera-head { padding: 15px 16px 12px; } }
+    </style>
+  </head>
+  <body>
+    <main class="app">
+      <header class="topbar">
+        <div class="brand"><span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="8" cy="5" r="2.5"/><path d="M10 8l4 3 4-1M10 9l-2 6 4 3M12 18l-3 3M16 10l1 6 3 2"/></svg></span>PoseVision</div>
+        <div class="connection" id="connection"><span class="dot"></span><span>Preparado</span></div>
+      </header>
+      <section class="hero"><h1>Muévete. Observa.<br>Mejora.</h1><p>Tu asistente de postura procesa el vídeo de forma local en tu ordenador, sin salir de tu red.</p></section>
+      <section class="dashboard">
+        <section class="card camera-card" aria-label="Vista de cámara">
+          <div class="camera-head"><div><span class="eyebrow">Sesión en directo</span><h2>Seguimiento corporal</h2></div><div class="camera-state" id="camera-state"><span class="dot"></span><span>Sin cámara</span></div></div>
+          <div class="viewer" id="viewer"><video id="camera" autoplay playsinline muted></video><img id="result" alt="Resultado del análisis de pose"><div class="viewer-empty"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="6" width="18" height="13" rx="3"/><path d="m9 6 1.2-2h3.6L15 6M12 10v5m-2.5-2.5h5"/></svg><strong>Activa tu cámara para empezar</strong><span>Colócate a una distancia donde se vea tu cuerpo entero.</span></div></div>
+          <div class="controls"><button class="primary" id="toggle" type="button">Activar cámara</button><button class="secondary" id="switch-camera" type="button" aria-label="Cambiar cámara" title="Cambiar cámara" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20 11a8 8 0 0 0-14.8-4M4 4v4h4M4 13a8 8 0 0 0 14.8 4M20 20v-4h-4"/></svg></button></div>
+        </section>
+        <aside class="side">
+          <section class="card status-card" aria-live="polite"><span class="eyebrow">Estado</span><div class="status-row"><span class="status-icon" id="status-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3v9l5.5 3.2"/><circle cx="12" cy="12" r="9"/></svg></span><strong id="status-title">Esperando para comenzar</strong></div><p id="status-copy">Permite el acceso a la cámara cuando estés listo.</p><div class="privacy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="10" width="16" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>El procesamiento se realiza en tu red local.</div></section>
+          <section class="metrics" aria-label="Métricas de sesión"><div class="card metric"><span class="metric-label">Ritmo</span><strong class="metric-value" id="fps">—<small>FPS</small></strong></div><div class="card metric"><span class="metric-label">Sesión</span><strong class="metric-value" id="session-time">00:00</strong></div><div class="card metric metric-wide"><span class="metric-label">Detección</span><div class="pose-badge" id="pose-badge"><span class="dot"></span><span id="pose-text">Esperando imagen</span></div></div></section>
+        </aside>
+      </section>
+    </main>
+    <canvas id="canvas"></canvas>
+    <script>
+      const video = document.querySelector('#camera'); const result = document.querySelector('#result'); const canvas = document.querySelector('#canvas');
+      const button = document.querySelector('#toggle'); const switchButton = document.querySelector('#switch-camera'); const viewer = document.querySelector('#viewer');
+      const connection = document.querySelector('#connection'); const cameraState = document.querySelector('#camera-state'); const statusTitle = document.querySelector('#status-title'); const statusCopy = document.querySelector('#status-copy');
+      const fps = document.querySelector('#fps'); const sessionTime = document.querySelector('#session-time'); const poseBadge = document.querySelector('#pose-badge'); const poseText = document.querySelector('#pose-text');
+      let stream, running = false, pending = false, imageUrl, facingMode = 'user', startedAt, frames = 0, lastFpsAt;
+      const setStatus = (title, copy) => { statusTitle.textContent = title; statusCopy.textContent = copy; };
+      const setCameraState = text => { cameraState.lastElementChild.textContent = text; };
+      function updateClock() { if (!running) return; const seconds = Math.floor((Date.now() - startedAt) / 1000); sessionTime.textContent = `${String(Math.floor(seconds / 60)).padStart(2, '0')}:${String(seconds % 60).padStart(2, '0')}`; requestAnimationFrame(updateClock); }
+      function stop() { running = false; stream?.getTracks().forEach(track => track.stop()); stream = undefined; pending = false; video.srcObject = null; if (imageUrl) URL.revokeObjectURL(imageUrl); imageUrl = undefined; result.removeAttribute('src'); result.classList.remove('visible'); viewer.classList.remove('active'); button.textContent = 'Activar cámara'; switchButton.disabled = true; setCameraState('Sin cámara'); connection.classList.remove('connected'); connection.lastElementChild.textContent = 'Preparado'; poseBadge.classList.remove('detected'); poseText.textContent = 'Esperando imagen'; fps.innerHTML = '—<small>FPS</small>'; sessionTime.textContent = '00:00'; setStatus('Sesión detenida', 'Activa la cámara para iniciar una nueva sesión.'); }
+      async function start() { try { setStatus('Solicitando acceso', 'Acepta el permiso de cámara en tu navegador.'); stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: facingMode }, width: { ideal: 960 }, height: { ideal: 720 } }, audio: false }); video.srcObject = stream; await video.play(); running = true; startedAt = Date.now(); frames = 0; lastFpsAt = startedAt; viewer.classList.add('active'); button.textContent = 'Detener sesión'; switchButton.disabled = false; setCameraState('Analizando'); connection.classList.add('connected'); connection.lastElementChild.textContent = 'En directo'; setStatus('Buscando tu postura', 'Mantén el cuerpo completo dentro del encuadre.'); updateClock(); requestAnimationFrame(processFrame); } catch (error) { setStatus('No se pudo abrir la cámara', `${error.message}. Prueba con HTTPS si el navegador lo solicita.`); setCameraState('Error'); } }
+      async function processFrame() { if (!running) return; if (!pending && video.videoWidth) { pending = true; canvas.width = video.videoWidth; canvas.height = video.videoHeight; canvas.getContext('2d').drawImage(video, 0, 0); canvas.toBlob(async blob => { if (!blob) { pending = false; return; } try { const response = await fetch('/api/analyze', { method: 'POST', headers: { 'Content-Type': 'image/jpeg' }, body: blob }); if (!response.ok) { const payload = await response.json().catch(() => ({})); throw new Error(payload.error || 'Error del servidor'); } if (imageUrl) URL.revokeObjectURL(imageUrl); imageUrl = URL.createObjectURL(await response.blob()); result.src = imageUrl; result.classList.add('visible'); const detected = response.headers.get('X-Pose-Detected') === 'true'; poseBadge.classList.toggle('detected', detected); poseText.textContent = detected ? 'Pose detectada' : 'Ajusta tu posición'; setStatus(detected ? '¡Pose detectada!' : 'No vemos una pose completa', detected ? 'Los puntos corporales se están siguiendo correctamente.' : 'Aléjate un poco y mejora la iluminación.'); frames++; const now = Date.now(); if (now - lastFpsAt >= 1000) { fps.innerHTML = `${frames}<small>FPS</small>`; frames = 0; lastFpsAt = now; } } catch (error) { setStatus('Error de conexión', error.message); setCameraState('Sin conexión'); connection.classList.remove('connected'); connection.lastElementChild.textContent = 'Reconectando'; } finally { pending = false; } }, 'image/jpeg', .75); } setTimeout(() => requestAnimationFrame(processFrame), 150); }
+      async function switchCamera() { facingMode = facingMode === 'user' ? 'environment' : 'user'; stop(); await start(); }
+      button.addEventListener('click', () => running ? stop() : start()); switchButton.addEventListener('click', switchCamera); window.addEventListener('beforeunload', stop);
+    </script>
+  </body>
+</html>
