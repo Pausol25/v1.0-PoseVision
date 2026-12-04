@@ -22,3 +22,5 @@ class Camera:
     def release(self) -> None:
         if self.cap.isOpened():
             self.cap.release()
+
+    

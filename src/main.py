@@ -1,11 +1,11 @@
 import cv2
 
-try:
+if __package__:
     from .camera.camera import Camera
     from .ui.app import PoseApp
     from .vision.pose.mediapipe_pose import MediaPipePose
     from .vision.geometry.angles import GeometryUtils
-except ImportError:  # pragma: no cover - allows running as `python src/main.py`
+else:  # pragma: no cover - allows running as `python src/main.py`
     from camera.camera import Camera
     from ui.app import PoseApp
     from vision.pose.mediapipe_pose import MediaPipePose
@@ -17,7 +17,6 @@ WINDOW_NAME = "PoseVision"
 
 def should_quit(key: int) -> bool:
     return key in {ord("q"), ord("Q"), 27}
-
 
 def draw_landmarks(frame, landmarks) -> None:
     if landmarks is None:

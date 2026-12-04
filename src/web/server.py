@@ -51,6 +51,7 @@ class PoseProcessor:
 
     def close(self) -> None:
         self.detector.close()
+        
 
 
 class PoseVisionHandler(SimpleHTTPRequestHandler):

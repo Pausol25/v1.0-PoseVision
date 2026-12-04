@@ -7,9 +7,10 @@ authors = [
     { name = "Pau Solàs" }
 ]
 dependencies = [
-    "opencv-python",
-    "mediapipe",
-    "numpy",
+    "opencv-contrib-python",
+    "mediapipe==0.10.18",
+    "protobuf>=4.25.8,<5",
+    "numpy<2",
     "matplotlib",
     "pandas",
     "pytest",
