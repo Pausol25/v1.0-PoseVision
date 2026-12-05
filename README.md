@@ -1,34 +1,34 @@
 # PoseVision
 
-Base inicial para un proyecto de visión por computador enfocado en pose estimation, geometría y ejercicios corporales.
+Initial base for a computer vision project focused on pose estimation, geometry and body exercises.
 
-## Objetivo
+## Goal
 
-Crear una arquitectura modular y escalable para ir incorporando progresivamente:
+Build a modular, scalable architecture that progressively incorporates:
 
 - MediaPipe Pose
 - OpenCV
 - NumPy
-- matplotlib para gráficas
-- pandas para estadísticas
-- ejercicios y análisis de movimiento
+- matplotlib for charts
+- pandas for statistics
+- exercises and movement analysis
 
-## Estructura propuesta
+## Proposed structure
 
 ```text
 src/
-camera/
-vision/
-    pose/
-    geometry/
-    exercises/
-ui/
-analytics/
-utils/
-main.py
+    camera/
+    vision/
+        pose/
+        geometry/
+        exercises/
+    ui/
+    analytics/
+    utils/
+    main.py
 ```
 
-## Tecnologías base
+## Core technologies
 
 - Python 3.11+
 - OpenCV
@@ -37,36 +37,37 @@ main.py
 - matplotlib
 - pandas
 
-## Inicio rápido
+## Quick start
 
-1. Crear un entorno virtual
-2. Instalar dependencias desde requirements.txt
-3. Ejecutar la versión de escritorio:
+1. Create a virtual environment
+2. Install the dependencies from requirements.txt
+3. Run the desktop version:
 
 ```bash
 python -m src.main
 ```
 
-## Usar la cámara del móvil
+## Using the phone camera
 
-El móvil y el ordenador deben estar conectados a la misma red Wi-Fi. Inicia el
-servidor web desde el directorio del proyecto:
+The phone and the computer must be connected to the same Wi-Fi network. Start the
+web server from the project directory:
 
 ```bash
 python -m src.web.server
 ```
 
-La consola mostrará una dirección como `http://192.168.1.25:8000`. Ábrela desde
-el navegador del móvil y pulsa **Activar cámara**. El móvil captura el vídeo y
-el ordenador realiza la detección de pose; nada se envía fuera de la red local.
+The console will show an address such as `http://192.168.1.25:8000`. Open it in
+the phone's browser and tap **Activar cámara** (Enable camera). The phone captures
+the video and the computer runs the pose detection; nothing is sent outside the
+local network.
 
-Los navegadores móviles pueden exigir HTTPS para dar acceso a la cámara. El
-servidor admite un certificado y una clave PEM si eso ocurre:
+Mobile browsers may require HTTPS to grant camera access. If that happens, the
+server accepts a PEM certificate and key:
 
 ```bash
-python -m src.web.server --certfile certificado.pem --keyfile clave.pem
+python -m src.web.server --certfile certificate.pem --keyfile key.pem
 ```
 
-Acepta el certificado en el navegador y abre la dirección `https://` que se
-muestra. Si Windows pregunta por el firewall, permite el acceso en redes
-privadas para que el móvil pueda conectarse.
+Accept the certificate in the browser and open the `https://` address that is
+shown. If Windows asks about the firewall, allow access on private networks so
+the phone can connect.
