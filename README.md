@@ -30,7 +30,7 @@ src/
 
 ## Core technologies
 
-- Python 3.11+
+- Python 3.11 or 3.12 (required by the pinned MediaPipe version)
 - OpenCV
 - MediaPipe
 - NumPy
@@ -39,13 +39,30 @@ src/
 
 ## Quick start
 
-1. Create a virtual environment
-2. Install the dependencies from requirements.txt
-3. Run the desktop version:
+From PowerShell in the project root, create and activate a Python 3.11
+environment, then install the pinned dependencies:
 
-```bash
+```powershell
+py -3.11 -m venv .venv-posevision
+.\.venv-posevision\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
+```
+
+Run the desktop version from the activated environment:
+
+```powershell
 python -m src.main
 ```
+
+Run the automated tests from the project root with either command:
+
+```powershell
+python -m pytest -q
+pytest -q
+```
+
+In VS Code, select `.venv-posevision\Scripts\python.exe` as the workspace
+interpreter so the application uses the pinned dependencies.
 
 ## Using the phone camera
 
